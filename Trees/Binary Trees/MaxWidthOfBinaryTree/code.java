@@ -27,52 +27,53 @@
 // Space depends on maximum width of the tree, which ranges from 1 to N, so SC = O(width) → O(1) to O(N).
 
 
+import java.util.*;
 
-/**
- * Definition for a binary tree node.
- * public class TreeNode {
- *     int val;
- *     TreeNode left;
- *     TreeNode right;
- *     TreeNode() {}
- *     TreeNode(int val) { this.val = val; }
- *     TreeNode(int val, TreeNode left, TreeNode right) {
- *         this.val = val;
- *         this.left = left;
- *         this.right = right;
- *     }
- * }
- */
- class Pair{
+class TreeNode {
+    int val;
+     TreeNode left;
+     TreeNode right;
+     TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+         this.left = left;
+        this.right = right;
+     }
+  }
+ 
+class Pair {
     TreeNode node;
-    long idx;
-   Pair(TreeNode node, long idx){
-    this.node=node;
-    this.idx=idx;
-   }
+    int num;
+    Pair(TreeNode _node, int _num) {
+        num = _num;
+        node = _node;
+    }
+}
 
- }
 class Solution {
     public int widthOfBinaryTree(TreeNode root) {
-       Queue<Pair> q=new LinkedList<>();
-       int maxWidth=0;
-       if(root==null) return 0;
-       q.add(new Pair(root,0));
-       while(!q.isEmpty()){
-  
-      long startIdx = q.peek().idx;
-      long endIdx= startIdx;
-      int n=q.size();
-      for(int i=0;i<n;i++){
-      Pair p=q.remove();
-      TreeNode node=p.node;
-      endIdx=p.idx;
-        if(node.left!=null) q.add(new Pair(node.left, 2*p.idx+1));
-        if(node.right!=null) q.add(new Pair (node.right, 2*p.idx+2));
-      }
-
-      maxWidth=Math.max(maxWidth,  (int)(endIdx-startIdx+1));
-       } 
-       return maxWidth;
+        if (root == null) return 0;
+        int ans = 0;
+        Queue<Pair> q = new LinkedList<>();
+        q.offer(new Pair(root, 0));
+        while (!q.isEmpty()) {
+            int size = q.size();
+            int min = q.peek().num;
+            int first = 0, last = 0;
+            for (int i = 0; i < size; i++) {
+                int cur_id = q.peek().num - min;
+                TreeNode node = q.peek().node;
+                q.poll();
+                if (i == 0) first = cur_id;
+                if (i == size - 1) last = cur_id;
+                if (node.left != null)
+                    q.offer(new Pair(node.left, cur_id * 2 + 1));
+                if (node.right != null)
+                    q.offer(new Pair(node.right, cur_id * 2 + 2));
+            }
+            ans = Math.max(ans, last - first + 1);
+        }
+        return ans;
     }
 }
